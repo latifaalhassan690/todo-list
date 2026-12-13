@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopping / Todo List</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-lg bg-white rounded-xl shadow-md p-6 space-y-5">
+    <div class="flex items-center justify-between border-b pb-3">
+      <h1 class="text-2xl font-bold text-slate-800">My List</h1>
+      <span id="counter" class="text-sm font-semibold bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">
+        0 items
+      </span>
+    </div>
+
+    <!-- Add item form -->
+    <div class="flex gap-2">
+      <input
+        id="itemInput"
+        type="text"
+        placeholder="Add a new item..."
+        class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+      />
+      <button
+        id="addBtn"
+        type="button"
+        class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2 rounded-lg transition cursor-pointer"
+      >
+        Add
+      </button>
+    </div>
+
+    <!-- Live filter input -->
+    <div>
+      <input
+        id="filterInput"
+        type="text"
+        placeholder="Filter items..."
+        class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400"
+      />
+    </div>
+
+    <!-- Items list -->
+    <ul id="itemList" class="space-y-2"></ul>
+  </div>
+
+  <script>
+    const itemInput = document.getElementById("itemInput");
+    const addBtn = document.getElementById("addBtn");
+    const filterInput = document.getElementById("filterInput");
+    const itemList = document.getElementById("itemList");
+    const counter = document.getElementById("counter");
+
+    // Array holding all items
+    let items = [];
+
+    function updateCounter(visibleCount) {
+      const label = visibleCount === 1 ? "item" : "items";
+      counter.textContent = `${visibleCount} ${label}`;
+    }
+
+    function renderList() {
+      const query = filterInput.value.trim().toLowerCase();
+
+      // Filter items ignoring upper/lower case
+      const filteredItems = items.filter((item) =>
+        item.toLowerCase().includes(query)
+      );
+
+      itemList.innerHTML = "";
+
+      filteredItems.forEach((item) => {
+        const originalIndex = items.indexOf(item);
+
+        const li = document.createElement("li");
+        li.className =
+          "flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2";
+
+        const span = document.createElement("span");
+        span.textContent = item;
+        span.className = "text-slate-800 break-all";
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className =
+          "text-sm bg-rose-500 hover:bg-rose-600 text-white px-3 py-1 rounded-md transition cursor-pointer";
+
+        deleteBtn.addEventListener("click", () => {
+          items.splice(originalIndex, 1);
+          renderList();
+        });
+
+        li.appendChild(span);
+        li.appendChild(deleteBtn);
+        itemList.appendChild(li);
+      });
+
+      updateCounter(filteredItems.length);
+    }
+
+    function addItem() {
+      const cleanText = itemInput.value.trim();
+      if (!cleanText) {
+        itemInput.value = "";
+        return;
+      }
+
+      items.push(cleanText);
+      itemInput.value = "";
+      itemInput.focus();
+      renderList();
+    }
+
+    addBtn.addEventListener("click", addItem);
+
+    itemInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        addItem();
+      }
+    });
+
+    filterInput.addEventListener("input", renderList);
+
+    // Initial render
+    renderList();
+  </script>
+</body>
+</html>
